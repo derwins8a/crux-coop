@@ -1,0 +1,158 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Nucleus.Avalonia.ViewModels"
+        xmlns:conv="using:Nucleus.Avalonia.Converters"
+        x:Class="Nucleus.Avalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="SharpCoop" Height="700" Width="1100"
+        Background="#1e1e1e">
+
+    <Window.Resources>
+        </Window.Resources>
+
+    <Grid ColumnDefinitions="400, *" RowDefinitions="*, Auto">
+
+        <ScrollViewer Grid.Column="0" Grid.Row="0" Background="#252525">
+            <StackPanel Margin="20">
+                <TextBlock Text="Input Devices" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+
+                <ItemsControl ItemsSource="{Binding Controllers}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ControllerItemViewModel">
+                            <Border Margin="5" Padding="10" Background="#333" CornerRadius="4"
+                                    PointerPressed="OnPointerPressed">
+                                <StackPanel>
+                                    <Rectangle Width="40" Height="25"
+                                               Fill="{Binding IsActive, Converter={StaticResource BoolToBrush}}">
+                                    <Rectangle.Transitions>
+                                        <Transitions>
+                                            <BrushTransition Property="Fill" Duration="0:0:0.1"/>
+                                        </Transitions>
+                                    </Rectangle.Transitions>
+                                    </Rectangle>
+                                    <TextBlock Text="{Binding Name}" FontSize="10" Foreground="White"
+                                               HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Separator Margin="0,20" Background="#333"/>
+
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5">
+                        <Button Content="Scan" Command="{Binding ScanForGamesCommand}"/>
+                        <Button Content="Scan for Controllers" Command="{Binding ScanForControllersCommand}"/>
+                        <Button Content="Test Script" Command="{Binding TestScriptEngineCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="Games" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                </DockPanel>
+
+                <ItemsControl ItemsSource="{Binding MyGames}" Margin="0,10">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#1e1e1e" Margin="0,2" Padding="10" CornerRadius="4">
+                                <TextBlock Text="{Binding GameName}" Foreground="White" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Column="1" Grid.Row="0" Background="#111" Margin="10" CornerRadius="8">
+            <Viewbox Stretch="Uniform" Margin="40">
+                <ItemsControl ItemsSource="{Binding Monitors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas Width="5000" Height="3000" Background="Transparent" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MonitorViewModel">
+                            <Canvas Width="{Binding Info.Width}" Height="{Binding Info.Height}"
+                                    Canvas.Left="{Binding Info.X}" Canvas.Top="{Binding Info.Y}">
+
+                                <Border BorderBrush="#444" BorderThickness="15" CornerRadius="20"
+                                        Width="{Binding Info.Width}" Height="{Binding Info.Height}" 
+                                        Background="#050505" />
+                                
+                                <ItemsControl ItemsSource="{Binding Zones}"
+                                              Width="{Binding Info.Width}"
+                                              Height="{Binding Info.Height}">
+
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Canvas Background="Transparent" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DisplayZoneViewModel">
+                                            <Border Background="#1a1a1a" 
+                                                    BorderBrush="Cyan" 
+                                                    BorderThickness="2"
+                                                    Width="{Binding Width}" 
+                                                    Height="{Binding Height}"
+                                                    DragDrop.AllowDrop="True"
+                                                    DragDrop.Drop="OnZoneDrop">
+                
+                                                <Border.RenderTransform>
+                                                    <TranslateTransform X="{Binding XOffset}" Y="{Binding YOffset}"/>
+                                                </Border.RenderTransform>
+
+                                                <Grid>
+                                                    <TextBlock Text="+" Foreground="#333" FontSize="60"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                                               IsVisible="{Binding AssignedController, Converter={x:Static ObjectConverters.IsNull}}"/>
+                    
+                                                    <StackPanel VerticalAlignment="Center" 
+                                                                IsVisible="{Binding AssignedController, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <TextBlock Text="PLAYER" Foreground="#007acc" FontSize="20" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding AssignedController.Name}" Foreground="White" FontSize="30" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Command="{Binding CycleSplitCommand}"
+                                        Width="100" Height="100" 
+                                        Canvas.Left="30" Canvas.Top="30"
+                                        ZIndex="100"
+                                        Background="#333" CornerRadius="10">
+                                    <Path Data="M0,0 H4 V4 H0 Z M6,0 H10 V4 H6 Z M0,6 H4 V10 H0 Z M6,6 H10 V10 H6 Z"
+                                          Fill="White" Stretch="Uniform" Margin="20" />
+                                </Button>
+                            </Canvas>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Viewbox>
+        </Border>
+        
+        <Button Command="{Binding LaunchSessionCommand}"
+                Content="START SPLITSCREEN SESSION"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="20"
+                Padding="30,15"
+                Background="#007acc"
+                Foreground="White"
+                FontWeight="Bold"
+                CornerRadius="5"
+                ZIndex="1000"/>
+
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#252525" Padding="15,8">
+            <TextBlock Text="Ready" Foreground="Gray" FontSize="12" />
+        </Border>
+    </Grid>
+</Window>

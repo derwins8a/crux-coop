@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/build/" />
+  <Folder Name="/docs/" />
+  <Folder Name="/src/">
+    <Project Path="Nucleus.Avalonia/Nucleus.Avalonia.csproj" />
+    <Project Path="source/Nucleus.Abstractions/Nucleus.Abstractions.csproj" />
+    <Project Path="source/Nucleus.CLI/Nucleus.CLI.csproj" />
+    <Project Path="source/Nucleus.Core/Nucleus.Core.csproj" />
+    <Project Path="src/Nucleus.Infrastructure/Nucleus.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+</Solution>
