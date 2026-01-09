@@ -32,7 +32,7 @@ public class GameManager : IGameManager
         _inputService = inputService;
     }
 
-    public async Task Play(GameProfile profile, List<UserDevice> players)
+    public async Task Play(GameProfile profile, IEnumerable<IUserDevice> players)
     {
         _runningProcesses.Clear();
         _processedWindows.Clear();
@@ -41,13 +41,13 @@ public class GameManager : IGameManager
         // In the future, 'profile' will contain the actual script content.
         // For now, we assume profile.ScriptContent is populated.
         var gameMeta = _scriptEngine.ParseMetadata(profile.ScriptContent);
-
-        _notificationService.Success("Engine", $"Starting {gameMeta.GameName} for {players.Count} players...");
-
+        var playerList = players.ToList();
+        _notificationService.Success("Engine", $"Starting {gameMeta.GameName} for {playerList.Count} players...");
+        
         // 2. The Launch Loop
-        for (int i = 0; i < players.Count; i++)
+        for (int i = 0; i < playerList.Count; i++)
         {
-            var player = players[i];
+            var player = playerList[i];
             
             // Context setup (The data we send TO the script)
             var context = new ScriptContext
@@ -73,7 +73,7 @@ public class GameManager : IGameManager
         }
     }
 
-    private async Task LaunchPlayer(UserDevice player, ScriptGame game, ScriptContext context)
+    private async Task LaunchPlayer(IUserDevice player, ScriptGame game, ScriptContext context)
     {
         // 4. PREPARE PROCESS
         // Use data FROM the script (ExecutableName, StartArguments)

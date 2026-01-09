@@ -15,13 +15,14 @@ public interface IUserDevice
     
     public InputType InputType { get; }
     
-    public int HookIndex { get;  }
     public bool IsConnected { get; set; }
+    
     public GamepadState CurrentState { get; set; }
+
+    public string HidId { get;}
+    public int HookIndex { get;  }
     
     // If we have a Secondary provider (SDL2), use its GUID. 
     // Otherwise, we have no GUID (Virtual XInput).
     public string HookGuid { get; }
-    
-    public string HidId { get;}
 }
